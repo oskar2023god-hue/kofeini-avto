@@ -1,0 +1,19 @@
+# данные приложения (база и загруженные фото) — создаются автоматически
+data/
+!data/.gitkeep
+
+# скриншоты генерируются скриптом
+screenshots/
+
+# служебные профили браузера из UI-тестов
+.chrome-profile/
+.chrome-profile-*/
+*.log
+
+# системное и редакторы
+node_modules/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.tmp

@@ -1,0 +1,19 @@
+{
+  "name": "coffee-checks",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Система автоматизации проверок для сети кофеен (MVP): чеклисты, задания, отчёты, дашборд",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "seed": "node lib/seed-cli.js",
+    "test": "node test/api-test.mjs",
+    "test:ui": "node test/ui-smoke.mjs",
+    "shots": "node test/screenshots.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
