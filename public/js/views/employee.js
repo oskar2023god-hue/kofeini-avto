@@ -1,4 +1,4 @@
-﻿import { api, photoUrl } from '../api.js';
+import { api, photoUrl } from '../api.js';
 import { el, fmt, statusChip, toast, modal, navigate, compressImage, TYPE_LABEL, STATUS_LABEL } from '../ui.js';
 import { state } from '../app.js';
 

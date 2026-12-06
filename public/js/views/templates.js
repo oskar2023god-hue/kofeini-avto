@@ -1,4 +1,4 @@
-﻿import { api } from '../api.js';
+import { api } from '../api.js';
 import { el, fmt, modal, toast, TYPE_LABEL, navigate, confirmDialog } from '../ui.js';
 import { state, refreshBootstrap } from '../app.js';
 

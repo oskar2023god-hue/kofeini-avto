@@ -360,6 +360,30 @@ await check('уведомления администратора', async () => {
 });
 
 await check('кабинет сотрудника: список заданий', async () => {
+  // Тест самодостаточен: создаём Анне свежее задание с дедлайном в будущем,
+  // иначе на «дрейфующих» демо-данных активных заданий может не остаться.
+  const prep = await evaluate(`(async () => {
+    const admin = await (await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ login: 'admin', password: 'admin123' }) })).json();
+    const H = { Authorization: 'Bearer ' + admin.token, 'Content-Type': 'application/json' };
+    const boot = await (await fetch('/api/bootstrap', { headers: H })).json();
+    const anna = boot.users.find(u => u.login === 'anna');
+    const tpl = boot.templates[0];
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    const date = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+    const res = await fetch('/api/assignments', {
+      method: 'POST',
+      headers: H,
+      body: JSON.stringify({ templateId: tpl.id, users: [anna.id], date, deadlineTime: '21:00', shift: 'any' }),
+    });
+    const out = await res.json();
+    return JSON.stringify({ ok: res.ok, created: (out.created || []).length, skipped: (out.skipped || []).length, err: out.error || null });
+  })()`);
+  const prepInfo = JSON.parse(prep);
+  if (!prepInfo.ok || (!prepInfo.created && !prepInfo.skipped)) {
+    throw new Error('не удалось подготовить задание: ' + prep);
+  }
+
   await evaluate(`(async () => {
     const r = await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ login: 'anna', password: '123456' }) });
     const d = await r.json();
