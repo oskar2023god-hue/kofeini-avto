@@ -1,0 +1,10 @@
+# не коммитим базу и фото — на хостинге данные живут в томе (/data)
+data/
+node_modules/
+.git/
+.gitignore
+*.log
+.chrome-profile/
+screenshots/
+Klientu/
+test/

@@ -1,6 +1,6 @@
-{
+﻿{
   "name": "coffee-checks",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "Система автоматизации проверок для сети кофеен (MVP): чеклисты, задания, отчёты, дашборд",
   "type": "module",
