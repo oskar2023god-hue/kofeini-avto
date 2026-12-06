@@ -2,7 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { load, get, paths } from './lib/db.js';
+import { load, get, flush, paths } from './lib/db.js';
 import { handleApi, HttpError } from './lib/api.js';
 import { tick } from './lib/assignments.js';
 import { runMaintenance } from './lib/maintenance.js';
@@ -145,7 +145,10 @@ export function startScheduler(intervalMs = 30_000) {
 }
 
 const PORT = Number(process.env.PORT || 3000);
-const HOST = process.env.HOST || '127.0.0.1';
+// На хостинге (Railway, Render, Docker и т.п.) платформа сама задаёт PORT и проксирует
+// трафик на внешний интерфейс контейнера — при привязке к 127.0.0.1 приложение «не отвечает».
+// Локально без PORT оставляем loopback.
+const HOST = process.env.HOST || (process.env.PORT ? '0.0.0.0' : '127.0.0.1');
 
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename)) {
   load();
@@ -155,10 +158,21 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename
     console.log('База пустая — загружены демонстрационные данные.');
   }
   const server = createServer();
+  server.on('error', (e) => {
+    if (e.code === 'EADDRINUSE') {
+      console.error(`Порт ${PORT} уже занят — остановите другой процесс или задайте PORT.`);
+    } else {
+      console.error('Ошибка сервера:', e.message);
+    }
+    process.exit(1);
+  });
   server.listen(PORT, HOST, () => {
     console.log('');
     console.log('  ☕ Система проверок для сети кофеен — MVP');
-    console.log(`  Откройте: http://${HOST}:${PORT}`);
+    console.log(`  Слушаю: ${HOST}:${PORT}`);
+    if (HOST === '0.0.0.0') console.log('  Привязка к 0.0.0.0 — доступно извне (хостинг).');
+    else console.log(`  Откройте: http://${HOST}:${PORT}`);
+    console.log(`  Данные: ${paths.DATA_DIR}`);
     console.log('');
     console.log('  Демо-доступы:');
     console.log('    администратор: admin / admin123');
@@ -166,4 +180,18 @@ if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(__filename
     console.log('');
   });
   startScheduler();
+
+  // корректно сохранить базу при остановке контейнера
+  const shutdown = (signal) => {
+    console.log(`\n${signal}: сохраняю данные и останавливаюсь…`);
+    try {
+      flush();
+    } catch {
+      /* noop */
+    }
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 3000).unref();
+  };
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 }
